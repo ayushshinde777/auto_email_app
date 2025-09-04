@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Sender with Attachments</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      color: #2d3748;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      color: #718096;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #2d3748;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(5px);
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-family: inherit;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f7fafc, #edf2f7);
+      border: 2px dashed #cbd5e0;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .file-input-wrapper:hover {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #f0f4ff, #e6f0ff);
+    }
+
+    .file-input-wrapper input[type="file"] {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .file-icon {
+      font-size: 2.5rem;
+      color: #a0aec0;
+      margin-bottom: 12px;
+    }
+
+    .file-text {
+      color: #4a5568;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .file-subtext {
+      color: #718096;
+      font-size: 0.85rem;
+    }
+
+    .datetime-wrapper {
+      position: relative;
+    }
+
+    .datetime-wrapper::before {
+      content: "⏰";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    input[type="datetime-local"] {
+      padding-left: 44px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .messages {
+      margin-bottom: 24px;
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .success {
+      background: rgba(72, 187, 120, 0.1);
+      color: #2f855a;
+      border: 1px solid rgba(72, 187, 120, 0.2);
+    }
+
+    .danger {
+      background: rgba(245, 101, 101, 0.1);
+      color: #c53030;
+      border: 1px solid rgba(245, 101, 101, 0.2);
+    }
+
+    .selected-files {
+      margin-top: 12px;
+    }
+
+    .file-item {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin: 4px 0;
+      color: #4c51bf;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .file-item .file-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-item .file-size {
+      color: #718096;
+      font-size: 0.8rem;
+      margin-left: 8px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 24px;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* Loading animation */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .loading {
+      animation: pulse 1.5s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1> Email Sender</h1>
+      <p>Send professional emails with multiple attachments</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="/" method="POST" enctype="multipart/form-data" id="emailForm">
+      <div class="form-group">
+        <label for="recipient">📧 Recipient Email</label>
+        <input type="email" name="recipient" id="recipient" required placeholder="john@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="subject">📝 Subject</label>
+        <input type="text" name="subject" id="subject" required placeholder="Enter email subject...">
+      </div>
+
+      <div class="form-group">
+        <label for="body">💬 Message</label>
+        <textarea name="body" id="body" required placeholder="Type your message here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>📎 Attachments</label>
+        <div class="file-input-wrapper" onclick="document.getElementById('attachments').click()">
+          <div class="file-icon">📁</div>
+          <div class="file-text">Click to select files</div>
+          <div class="file-subtext">Or drag and drop files here</div>
+          <input type="file" name="attachments" id="attachments" multiple>
+        </div>
+        <div id="selectedFiles" class="selected-files"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="send_time">⏰ Schedule Send (Optional)</label>
+        <div class="datetime-wrapper">
+          <input type="datetime-local" name="send_time" id="send_time">
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <span id="btnText">Send Email</span>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // File selection display
+    document.getElementById('attachments').addEventListener('change', function(e) {
+      const files = e.target.files;
+      const selectedFilesDiv = document.getElementById('selectedFiles');
+      selectedFilesDiv.innerHTML = '';
+      
+      if (files.length > 0) {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const fileSize = (file.size / 1024 / 1024).toFixed(2); // MB
+          const fileItem = document.createElement('div');
+          fileItem.className = 'file-item';
+          fileItem.innerHTML = `
+            <span class="file-name">${file.name}</span>
+            <span class="file-size">${fileSize} MB</span>
+          `;
+          selectedFilesDiv.appendChild(fileItem);
+        }
+      }
+    });
+
+    // Drag and drop functionality
+    const fileWrapper = document.querySelector('.file-input-wrapper');
+    
+    fileWrapper.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#667eea';
+      this.style.background = 'linear-gradient(135deg, #f0f4ff, #e6f0ff)';
+    });
+    
+    fileWrapper.addEventListener('dragleave', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#cbd5e0';
+      this.style.background = 'linear-gradient(135deg, #f7fafc, #edf2f7)';
+    });
+    
+    fileWrapper.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#cbd5e0';
+      this.style.background = 'linear-gradient(135deg, #f7fafc, #edf2f7)';
+      
+      const files = e.dataTransfer.files;
+      document.getElementById('attachments').files = files;
+      
+      // Trigger change event to update display
+      const event = new Event('change', { bubbles: true });
+      document.getElementById('attachments').dispatchEvent(event);
+    });
+
+    // Form submission loading state
+    document.getElementById('emailForm').addEventListener('submit', function() {
+      const btn = document.querySelector('.submit-btn');
+      const btnText = document.getElementById('btnText');
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btnText.textContent = 'Sending...';
+    });
+
+    // Auto-resize textarea
+    const textarea = document.getElementById('body');
+    textarea.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = this.scrollHeight + 'px';
+    });
+  </script>
+</body>
+</html>
